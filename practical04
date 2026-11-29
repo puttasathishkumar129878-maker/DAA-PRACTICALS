@@ -1,0 +1,72 @@
+
+#include <iostream>
+#include <chrono>
+using namespace std;
+using namespace chrono;
+
+// 1. Factorial using Iterative Method
+unsigned long long factorialIterative(int n) {
+    unsigned long long fact = 1;
+
+    for (int i = 1; i <= n; i++) {
+        fact = fact * i;
+    }
+
+    return fact;
+}
+
+// 2. Factorial using Recursive Method
+unsigned long long factorialRecursive(int n) {
+    if (n == 0 || n == 1) {
+        return 1;
+    }
+
+    return n * factorialRecursive(n - 1);
+}
+
+// Main Function
+int main() {
+    int n;
+
+    cout << "Enter a number: ";
+    cin >> n;
+
+    // Factorial is supported from 0 to 20
+    if (n < 0 || n > 20) {
+        cout << "Please enter a number between 0 and 20."
+             << endl;
+        return 1;
+    }
+
+    // Iterative Method
+    auto start1 = high_resolution_clock::now();
+
+    unsigned long long result1 = factorialIterative(n);
+
+    auto stop1 = high_resolution_clock::now();
+
+    auto duration1 =
+        duration_cast<nanoseconds>(stop1 - start1);
+
+    cout << "\n1. Iterative Method" << endl;
+    cout << "Factorial of " << n << " = " << result1 << endl;
+    cout << "Execution Time: "
+         << duration1.count() << " nanoseconds" << endl;
+
+    // Recursive Method
+    auto start2 = high_resolution_clock::now();
+
+    unsigned long long result2 = factorialRecursive(n);
+
+    auto stop2 = high_resolution_clock::now();
+
+    auto duration2 =
+        duration_cast<nanoseconds>(stop2 - start2);
+
+    cout << "\n2. Recursive Method" << endl;
+    cout << "Factorial of " << n << " = " << result2 << endl;
+    cout << "Execution Time: "
+         << duration2.count() << " nanoseconds" << endl;
+
+    return 0;
+}
