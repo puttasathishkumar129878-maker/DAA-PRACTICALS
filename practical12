@@ -1,0 +1,85 @@
+
+#include <iostream>
+#include <vector>
+#include <climits>
+using namespace std;
+
+const int INF = INT_MAX / 2;
+
+// Function to solve Travelling Salesman Problem
+int tsp(int mask, int pos,
+        vector<vector<int>>& cost,
+        vector<vector<int>>& dp,
+        int n) {
+
+    // All cities have been visited
+    if (mask == (1 << n) - 1) {
+        return cost[pos][0];
+    }
+
+    // Return already calculated result
+    if (dp[mask][pos] != -1) {
+        return dp[mask][pos];
+    }
+
+    int ans = INF;
+
+    // Visit an unvisited city
+    for (int city = 0; city < n; city++) {
+        if ((mask & (1 << city)) == 0) {
+
+            int newCost = cost[pos][city] +
+                tsp(mask | (1 << city), city,
+                    cost, dp, n);
+
+            ans = min(ans, newCost);
+        }
+    }
+
+    return dp[mask][pos] = ans;
+}
+
+int main() {
+    int n;
+
+    cout << "Enter number of cities: ";
+    cin >> n;
+
+    if (n <= 0 || n > 15) {
+        cout << "Enter number of cities between 1 and 15.\n";
+        return 1;
+    }
+
+    vector<vector<int>> cost(n, vector<int>(n));
+
+    cout << "Enter cost matrix:\n";
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> cost[i][j];
+
+            if (cost[i][j] < 0) {
+                cout << "Negative costs are not supported.\n";
+                return 1;
+            }
+        }
+    }
+
+    // DP table
+    int totalMasks = 1 << n;
+    vector<vector<int>> dp(
+        totalMasks, vector<int>(n, -1)
+    );
+
+    // Start from city 0
+    int result = tsp(1, 0, cost, dp, n);
+
+    if (result >= INF) {
+        cout << "No complete tour exists.\n";
+    } else {
+        cout << "Minimum travelling cost: "
+             << result << endl;
+    }
+
+    return 0;
+}
