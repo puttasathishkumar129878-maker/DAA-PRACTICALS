@@ -1,0 +1,142 @@
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+// Structure to represent an edge
+struct Edge {
+    int src, dest, weight;
+};
+
+// Disjoint Set Union (DSU)
+class DSU {
+    vector<int> parent, rank;
+
+public:
+    DSU(int n) {
+        parent.resize(n);
+        rank.resize(n, 0);
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
+    }
+
+    // Find the parent of a vertex
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    // Union of two sets
+    bool unite(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+
+        if (rootX == rootY) {
+            return false;
+        }
+
+        if (rank[rootX] < rank[rootY]) {
+            parent[rootX] = rootY;
+        }
+        else if (rank[rootX] > rank[rootY]) {
+            parent[rootY] = rootX;
+        }
+        else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+
+        return true;
+    }
+};
+
+// Kruskal's Algorithm
+void kruskal(vector<Edge>& edges, int vertices) {
+
+    // Sort edges by increasing weight
+    sort(edges.begin(), edges.end(),
+         [](Edge a, Edge b) {
+             return a.weight < b.weight;
+         });
+
+    DSU dsu(vertices);
+
+    int totalWeight = 0;
+    int edgeCount = 0;
+
+    cout << "\nEdges in Minimum Spanning Tree:\n";
+
+    for (Edge e : edges) {
+
+        // Add edge if it does not form a cycle
+        if (dsu.unite(e.src, e.dest)) {
+            cout << e.src << " - " << e.dest
+                 << " : " << e.weight << endl;
+
+            totalWeight += e.weight;
+            edgeCount++;
+
+            if (edgeCount == vertices - 1) {
+                break;
+            }
+        }
+    }
+
+    if (edgeCount != vertices - 1) {
+        cout << "Minimum Spanning Tree does not exist. "
+             << "The graph is disconnected.\n";
+    }
+    else {
+        cout << "Total Minimum Cost: "
+             << totalWeight << endl;
+    }
+}
+
+int main() {
+    int vertices, edgesCount;
+
+    cout << "Enter number of vertices: ";
+    cin >> vertices;
+
+    if (vertices <= 0) {
+        cout << "Invalid number of vertices!\n";
+        return 1;
+    }
+
+    cout << "Enter number of edges: ";
+    cin >> edgesCount;
+
+    if (edgesCount < 0) {
+        cout << "Invalid number of edges!\n";
+        return 1;
+    }
+
+    vector<Edge> edges(edgesCount);
+
+    cout << "Enter source, destination and weight:\n";
+
+    for (int i = 0; i < edgesCount; i++) {
+        cin >> edges[i].src
+            >> edges[i].dest
+            >> edges[i].weight;
+
+        if (edges[i].src < 0 ||
+            edges[i].src >= vertices ||
+            edges[i].dest < 0 ||
+            edges[i].dest >= vertices) {
+
+            cout << "Invalid vertex number!\n";
+            return 1;
+        }
+    }
+
+    kruskal(edges, vertices);
+
+    return 0;
+}
+
